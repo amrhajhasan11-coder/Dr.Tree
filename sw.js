@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dr-tree-v9';
+const CACHE_NAME = 'dr-tree-v10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -61,7 +61,7 @@ self.addEventListener('notificationclick', (event) => {
   const url = (event.notification.data && event.notification.data.url) || './worker.html';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) { if (c.url.includes('worker.html') && 'focus' in c) return c.focus(); }
+      for (const c of list) { if (c.url.includes(url.replace('./', '')) && 'focus' in c) return c.focus(); }
       return self.clients.openWindow(url);
     })
   );

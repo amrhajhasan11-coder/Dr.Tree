@@ -213,6 +213,58 @@ textarea { min-height:72px; resize:vertical; }
 .photo-tile img { width:100%; height:100%; object-fit:cover; }
 .photo-tile-del { position:absolute; top:2px; left:2px; background:rgba(0,0,0,.65); color:#fff; border:none; border-radius:50%; width:22px; height:22px; font-size:14px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
 .photo-add { width:72px; height:72px; border-radius:8px; border:2px dashed var(--border); background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:var(--muted); font-size:11px; gap:2px; }
+
+/* ── Dashboard ── */
+@media (min-width:1000px) {
+  #app:has(#tab-dashboard.active) { max-width:1080px; }
+  #tab-dashboard .d-cols { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; align-items:start; }
+}
+#tab-dashboard .d-cols > div { min-width:0; }
+.d-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:4px 2px 14px; }
+.d-top h1 { font-size:20px; font-weight:900; color:var(--gd); }
+.d-top p { font-size:13px; color:var(--muted); margin-top:2px; }
+.d-top .btn { width:auto; padding:11px 18px; white-space:nowrap; }
+.d-money { background:var(--gd); color:#fff; border-radius:var(--radius); padding:18px; margin-bottom:16px; }
+.d-money-label { font-size:13px; color:#BFDCCB; }
+.d-money-main { font-size:34px; font-weight:900; line-height:1.25; }
+.d-money-main small, .d-money-cells small { font-size:12px; font-weight:500; color:#BFDCCB; }
+.d-meter { height:8px; border-radius:4px; background:rgba(255,255,255,.16); overflow:hidden; margin:10px 0 6px; }
+.d-meter i { display:block; height:100%; border-radius:4px; background:var(--gl); }
+.d-money-cells { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.14); }
+.d-money-cells button { background:none; border:none; color:#fff; text-align:right; padding:0; min-height:44px; cursor:pointer; }
+.d-money-cells b { display:block; font-size:18px; font-weight:800; }
+.d-money-cells span { font-size:12px; color:#BFDCCB; }
+.d-quick { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px; }
+.d-quick button { background:#fff; border:1px solid var(--border); border-radius:12px; min-height:48px; font-size:14px; font-weight:700; color:var(--gd); cursor:pointer; }
+.d-quick button:active, .d-row:active { background:var(--gp); }
+#tab-dashboard .card-header { background:#fff !important; padding:14px 16px 10px; }
+#tab-dashboard .card-header h2 { color:var(--gd) !important; font-size:16px; }
+.d-count { background:var(--gray); color:var(--gd); padding:2px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+.d-count.bad { background:var(--redl); color:#96281B; }
+.d-row { width:100%; display:flex; align-items:center; gap:12px; padding:11px 16px; min-height:52px; background:#fff; border:none; border-top:1px solid #EEF1EF; text-align:right; cursor:pointer; color:var(--ink); }
+.d-row .n { min-width:34px; height:34px; padding:0 8px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; background:var(--goldl); color:#7A5F00; }
+.d-row .n.bad { background:var(--redl); color:#96281B; }
+.d-row .t { flex:1; min-width:0; font-size:14px; font-weight:700; }
+.d-row .t small { display:block; font-size:12px; font-weight:500; color:var(--muted); margin-top:1px; }
+.d-row .go { color:var(--muted); font-size:18px; }
+.d-clear { padding:14px 16px 18px; font-size:14px; color:var(--gm); font-weight:700; border-top:1px solid #EEF1EF; }
+.d-debt { display:flex; align-items:center; border-top:1px solid #EEF1EF; padding-left:10px; }
+.d-debt .d-row { border-top:none; flex:1; min-width:0; }
+.d-debt .d-row b { white-space:nowrap; }
+.d-read { display:flex; gap:16px; flex-wrap:wrap; padding:0 16px; font-size:13px; color:var(--muted); }
+.d-read b { color:var(--ink); }
+.d-key { display:inline-block; width:10px; height:10px; border-radius:3px; margin-left:5px; }
+.d-bars { display:grid; grid-template-columns:repeat(6,1fr); padding:12px 12px 14px; }
+.d-bars button { background:none; border:none; border-radius:10px; padding:6px 0; cursor:pointer; font-size:12px; color:var(--muted); }
+.d-bars button[aria-pressed=true] { background:var(--gray); color:var(--gd); font-weight:800; }
+.d-bars .p { display:flex; align-items:flex-end; justify-content:center; gap:3px; height:110px; border-bottom:1px solid var(--border); margin-bottom:6px; }
+.d-bars .p i { width:14px; border-radius:4px 4px 0 0; }
+.d-k1 { background:var(--gm); } .d-k2 { background:var(--or); }
+#tab-dashboard button:focus-visible { outline:3px solid var(--gl); outline-offset:2px; }
+#tab-dashboard .btn-sm { min-height:40px; border-radius:10px; white-space:nowrap; }
+.header-logo { white-space:nowrap; }
+.bottom-nav:not(.open) { box-shadow:none !important; }
+@media (max-width:480px) { #save-state:not([style*="background"]) { display:none; } .badge-overdue { white-space:nowrap; } }
 </style>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -319,57 +371,73 @@ textarea { min-height:72px; resize:vertical; }
 
   <!-- DASHBOARD TAB -->
   <div id="tab-dashboard" class="tab active">
-    <div id="alert-overdue" class="alert-overdue" style="display:none">
-      <div class="icon">⚠️</div>
-      <div>
-        <h3 id="alert-overdue-text">عميل متأخر في الدفع</h3>
-        <p>راجع السجل للتفاصيل</p>
-      </div>
-    </div>
-    <div class="kpis">
-      <div class="kpi" style="background:var(--gp);border-color:var(--gl)">
-        <div class="kpi-label">إجمالي الزيارات</div>
-        <div class="kpi-value" id="kpi-total" style="color:var(--gm)">0</div>
-      </div>
-      <div class="kpi" style="background:var(--orl);border-color:var(--or)">
-        <div class="kpi-label">مبالغ الإضافية</div>
-        <div class="kpi-value" id="kpi-extras" style="color:var(--or)">0</div>
-      </div>
-      <div class="kpi" style="background:var(--goldl);border-color:var(--gold)">
-        <div class="kpi-label">إضافية مكتملة</div>
-        <div class="kpi-value" id="kpi-done" style="color:var(--gold)">0</div>
-      </div>
-      <div class="kpi" style="background:var(--bluel);border-color:var(--blue)">
-        <div class="kpi-label">زيارات هذا الشهر</div>
-        <div class="kpi-value" id="kpi-month" style="color:var(--blue)">0</div>
-      </div>
+    <div class="d-top">
+      <div><h1 id="d-date"></h1><p id="d-visits"></p></div>
+      <button class="btn btn-primary" onclick="openAdd()">زيارة جديدة</button>
     </div>
 
-    <button class="btn btn-primary btn-full" onclick="openAdd()">➕ إضافة زيارة جديدة</button>
-
+    <div class="d-cols">
+    <div>
+      <div class="d-money" id="d-money"></div>
+      <div class="d-quick">
+        <button onclick="switchTab('invoice')">فاتورة</button>
+        <button onclick="switchTab('finances');switchFinSub('expenses');openExpenseModal()">مصروف</button>
+        <button onclick="switchTab('quotation');openQuotationModal()">كوتيشن</button>
+        <button onclick="openAddClient()">عميل</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>يحتاج انتباهك</h2></div>
+        <div id="d-attention"></div>
+      </div>
+    <!-- Today's scheduled visits -->
+    <div id="today-sched-card" class="card" style="display:none">
+      <div class="card-header between">
+        <h2>زيارات اليوم حسب الجدول</h2>
+        <button id="notif-enable-btn" class="btn btn-sm" style="display:none;background:#fff;color:var(--gm)" onclick="enableVisitNotifs()">فعّل التنبيه</button>
+      </div>
+      <div id="today-sched-list"></div>
+    </div>
+    <!-- Missed scheduled visits -->
+    <div id="missed-card" class="card" style="display:none">
+      <div class="card-header between">
+        <h2>زيارات فائتة</h2>
+        <span id="missed-count" class="d-count bad">0</span>
+      </div>
+      <div id="missed-list"></div>
+    </div>
     <!-- Upcoming visits -->
     <div id="upcoming-card" class="card" style="display:none">
-      <div class="card-header" style="background:var(--gm)">
-        <h2>📅 المواعيد القادمة</h2>
+      <div class="card-header">
+        <h2>المواعيد القادمة</h2>
       </div>
       <div id="upcoming-list"></div>
     </div>
-
     <!-- Visits-due reminders -->
     <div id="visits-due-card" class="card" style="display:none">
-      <div class="card-header between" style="background:var(--gold);color:var(--gd)">
-        <h2 style="color:var(--gd)">⏰ زيارات الباقة المتبقية هالشهر</h2>
-        <span id="visits-due-count" style="background:var(--gd);color:#fff;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700">0</span>
+      <div class="card-header between">
+        <h2>زيارات الباقة المتبقية هالشهر</h2>
+        <span id="visits-due-count" class="d-count">0</span>
       </div>
       <div id="visits-due-list"></div>
     </div>
-
+    </div>
+    <div>
+      <div class="card" id="d-debts-card" style="display:none">
+        <div class="card-header between"><h2>مبالغ على العملاء</h2><span class="d-count bad" id="d-debts-total"></span></div>
+        <div id="d-debts"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>الفواتير والمصاريف، آخر 6 شهور</h2></div>
+        <div id="d-chart"></div>
+      </div>
     <div class="card">
-      <div class="card-header between" style="background:var(--gd)">
-        <h2>📋 آخر الزيارات</h2>
-        <button class="btn btn-sm" style="background:var(--goldl);color:#8B6914;border:1px solid var(--gold)" onclick="exportCSV()">📥 Excel</button>
+      <div class="card-header between">
+        <h2>آخر الزيارات</h2>
+        <button class="btn btn-sm" style="background:var(--goldl);color:#8B6914;border:1px solid var(--gold)" onclick="exportCSV()">Excel</button>
       </div>
       <div id="recent-list"></div>
+    </div>
+    </div>
     </div>
   </div>
 
@@ -1302,7 +1370,8 @@ function todayLocal() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
-const TODAY = todayLocal();
+let TODAY = todayLocal();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TODAY !== todayLocal()) { TODAY = todayLocal(); renderAll(); } });
 let visits = [], nextId = 1, editId = null, invType = 'monthly', selectedVisits = [];
 let invoiceRecords = []; // Stored issued invoices: {invNum, client, date, month, type, fee, extras, total, payStatus, paidAmount, dueDate, visitIds}
 let includeOverdue = true; // Toggle to include overdue invoices in the new invoice
@@ -1320,9 +1389,10 @@ let _approvingLog = null;
 let schedulesAll = {};   // schedules/<uid>/<date>
 let schRows = [];        // صفوف البرنامج اللي تنكتب الحين
 
+function sortVisits(arr) { return arr.sort((a,b) => visitISO(b).localeCompare(visitISO(a)) || (b.id||0) - (a.id||0)); }
 function loadData() {
   // Load from localStorage as fallback while Firebase loads
-  try { visits = JSON.parse(localStorage.getItem('dt_visits') || '[]'); } catch { visits = []; }
+  try { visits = sortVisits(JSON.parse(localStorage.getItem('dt_visits') || '[]')); } catch { visits = []; }
   try { nextId = parseInt(localStorage.getItem('dt_nextid') || '1'); } catch { nextId = 1; }
   try { invoiceRecords = JSON.parse(localStorage.getItem('dt_invoice_records') || '[]'); } catch { invoiceRecords = []; }
   try { expenses = JSON.parse(localStorage.getItem('dt_expenses') || '[]'); } catch { expenses = []; }
@@ -1445,7 +1515,7 @@ function initFirebase() {
     if (Array.isArray(data)) arr = data.filter(r => r);
     else if (data && typeof data === 'object') arr = Object.values(data).filter(r => r);
     if (arr) {
-      visits = arr;
+      visits = sortVisits(arr);
       _fbTrackKeys('visits', visits, 'id', data);
       try { localStorage.setItem('dt_visits', JSON.stringify(visits)); } catch {}
       renderAll();
@@ -1470,6 +1540,7 @@ function initFirebase() {
       try { localStorage.setItem('dt_invoice_records', JSON.stringify(invoiceRecords)); } catch {}
       setCloudStatus(true);
       showSync();
+      renderKPIs();
       if (document.getElementById('tab-invoice') && document.getElementById('tab-invoice').classList.contains('active')) {
         renderOverdueAlert();
         renderInvoiceLog();
@@ -1488,6 +1559,7 @@ function initFirebase() {
       try { localStorage.setItem('dt_clients', JSON.stringify(clients_data)); } catch {}
       showSync();
       if (document.getElementById('tab-clients').classList.contains('active')) renderClients();
+      try { renderScheduledVisits(); renderVisitsDue(); renderKPIs(); } catch(e) {}
     }
   });
   onValue(ref(db, 'workers'), (snapshot) => {
@@ -1513,6 +1585,7 @@ function initFirebase() {
       quotations = rows;
       _fbTrackKeys('quotations', quotations, 'id', data);
       try { localStorage.setItem('dt_quotations', JSON.stringify(quotations)); } catch {}
+      renderKPIs();
       setCloudStatus(true);
       showSync();
       if (document.getElementById('tab-quotation') && document.getElementById('tab-quotation').classList.contains('active')) {
@@ -1536,6 +1609,7 @@ function initFirebase() {
         _fbSyncSave('expenses', expenses, 'id').catch(e => console.warn('expenses resync failed', e));
       }
       try { localStorage.setItem('dt_expenses', JSON.stringify(expenses)); } catch {}
+      renderKPIs();
       setCloudStatus(true);
       showSync();
       if (document.getElementById('tab-finances') && document.getElementById('tab-finances').classList.contains('active')) {
@@ -1560,6 +1634,7 @@ function initFirebase() {
     });
     workLogs = arr.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
     updateWorkLogsBadge();
+    renderKPIs();
     if (document.getElementById('tab-worklogs')?.classList.contains('active')) renderWorkLogs();
   }, () => {});
   onValue(ref(db, 'schedules'), (snapshot) => {
@@ -1818,6 +1893,7 @@ function switchTab(tab) {
     if (tabEl) tabEl.classList.toggle('active', t===tab);
     if (navEl) navEl.classList.toggle('active', t===tab);
   });
+  if (tab === 'dashboard') renderAll();
   if (tab === 'finances') { renderFinances(); if (typeof renderFinance === 'function') renderFinance(); }
   if (tab === 'log') renderLog();
   if (tab === 'invoice') {
@@ -1851,22 +1927,109 @@ function switchFinSub(sub) {
   if (nav) nav.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-// ── KPIs ──
+// ── Dashboard ──
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+let _dashMonth = null; // الشهر المختار بالرسم
+function isInvoiceOverdue(r) {
+  if (getRemaining(r, 'total') <= 0.01) return false;
+  return r.dueDate ? r.dueDate < TODAY : (!!r.month && r.month < TODAY.substring(0,7));
+}
+function monthMoney(ym) {
+  const inv = invoiceRecords.filter(r => r.month === ym);
+  return {
+    ym,
+    invoiced: inv.reduce((s,r) => s + getRecTotal(r, 'total'), 0),
+    collected: inv.reduce((s,r) => s + getPaidAmount(r, 'total'), 0),
+    spent: expenses.filter(e => (e.date||'').substring(0,7) === ym).reduce((s,e) => s + (parseFloat(e.amount)||0), 0),
+  };
+}
+function computeDashboard() {
+  const [y, m] = TODAY.split('-').map(Number);
+  const months = [];
+  for (let i = 5; i >= 0; i--) months.push(monthMoney(isoOf(new Date(y, m-1-i, 1)).substring(0,7)));
+  const byClient = {};
+  invoiceRecords.forEach(r => {
+    const rem = getRemaining(r, 'total');
+    if (rem <= 0.01) return;
+    const d = byClient[r.client] = byClient[r.client] || { name: r.client, amount: 0, late: 0 };
+    d.amount += rem;
+    if (isInvoiceOverdue(r)) d.late++;
+  });
+  const overdue = invoiceRecords.filter(isInvoiceOverdue);
+  const eom = shouldShowEomBanner();
+  return {
+    months, now: months[5],
+    debts: Object.values(byClient).sort((a,b) => b.amount - a.amount),
+    overdue: overdue.length,
+    overdueAmount: overdue.reduce((s,r) => s + getRemaining(r, 'total'), 0),
+    pendingLogs: workLogs.filter(l => l.status === 'pending').length,
+    missed: computeScheduledVisits().missed.length,
+    sentQuotes: quotations.filter(q => q.status === 'مرسل').length,
+    unbilledMonth: eom || '',
+    unbilled: eom ? clients_data.filter(c => c.name && c.monthly > 0 && !invoiceRecords.some(r => r.client === c.name && r.month === eom)).length : 0,
+    visitsDone: visits.filter(v => visitMonth(v) === TODAY.substring(0,7)).length,
+  };
+}
 function renderKPIs() {
-  const overdue = visits.filter(v => v.dueDate && daysDiff(v.dueDate) > 0);
-  const thisMonth = TODAY.substring(0,7);
-  document.getElementById('kpi-total').textContent = visits.length;
-  document.getElementById('kpi-extras').textContent = visits.reduce((s,v)=>s+(v.extraAmount||0),0).toLocaleString('en');
-  document.getElementById('kpi-done').textContent = visits.filter(v=>v.extraStatus==='مكتمل').length;
-  document.getElementById('kpi-month').textContent = visits.filter(v=>v.date&&v.date.startsWith(thisMonth)).length;
+  const d = computeDashboard();
+  const N = n => Math.round(n).toLocaleString('en');
+  const put = (id, html) => { document.getElementById(id).innerHTML = html; };
 
-  const hasOverdue = overdue.length > 0;
-  document.getElementById('badge-overdue').style.display = hasOverdue ? 'inline-block' : 'none';
-  document.getElementById('overdue-count').textContent = overdue.length;
-  const alertEl = document.getElementById('alert-overdue');
-  alertEl.style.display = hasOverdue ? 'flex' : 'none';
-  if (hasOverdue) document.getElementById('alert-overdue-text').textContent = `${overdue.length} عميل متأخر في الدفع`;
+  document.getElementById('badge-overdue').style.display = d.overdue ? 'inline-block' : 'none';
+  document.getElementById('overdue-count').textContent = d.overdue;
   document.getElementById('nav-log-label').textContent = `السجل (${visits.length})`;
+
+  const day = isoToDate(TODAY);
+  document.getElementById('d-date').textContent = `${VD_NAMES[day.getDay()]} ${day.getDate()} ${AR_MONTHS[day.getMonth()]}`;
+  document.getElementById('d-visits').textContent = `${d.visitsDone} زيارة مسجلة هالشهر`;
+
+  const { invoiced, collected, spent } = d.now;
+  const pct = invoiced > 0 ? Math.min(100, Math.round(collected / invoiced * 100)) : 0;
+  const debtTotal = d.debts.reduce((s,x) => s + x.amount, 0);
+  put('d-money', `
+    <div class="d-money-label">المحصّل من فواتير ${AR_MONTHS[day.getMonth()]}</div>
+    <div class="d-money-main">${N(collected)} <small>ر.ق</small></div>
+    <div class="d-meter" role="img" aria-label="نسبة التحصيل ${pct}%"><i style="width:${pct}%"></i></div>
+    <div class="d-money-label">${invoiced > 0 ? `${pct}% من ${N(invoiced)} ر.ق مفوترة` : 'ما صدرت فواتير لهالشهر للحين'}</div>
+    <div class="d-money-cells">
+      <button onclick="switchTab('invoice')"><b>${N(debtTotal)}</b><span>باقي على العملاء</span></button>
+      <button onclick="switchTab('finances')"><b>${N(spent)}</b><span>مصاريف الشهر</span></button>
+      <button onclick="switchTab('finances')"><b dir="ltr" style="text-align:right">${N(invoiced - spent)}</b><span>صافي الشهر</span></button>
+    </div>`);
+
+  const row = (n, title, sub, action, bad) => n ? `<button class="d-row" onclick="${action}"><span class="n ${bad?'bad':''}">${n}</span><span class="t">${title}${sub?`<small>${sub}</small>`:''}</span><span class="go" aria-hidden="true">‹</span></button>` : '';
+  put('d-attention', [
+    row(d.overdue, 'فواتير متأخرة', `${N(d.overdueAmount)} ر.ق ما اندفعت`, "switchTab('invoice')", true),
+    row(d.missed, 'زيارات فائتة', '', "document.getElementById('missed-card').scrollIntoView({behavior:'smooth'})", true),
+    row(d.pendingLogs, 'شغل عمال ينتظر موافقتك', '', "switchTab('worklogs')"),
+    row(d.unbilled, 'عملاء ما صدرت فواتيرهم', d.unbilledMonth ? `باقات ${AR_MONTHS[d.unbilledMonth.split('-')[1]-1]}` : '', "switchTab('invoice');openBulkInvoiceModal()"),
+    row(d.sentQuotes, 'كوتيشنات مرسلة بدون رد', '', "switchTab('quotation')"),
+  ].join('') || '<div class="d-clear">ما في شي معلّق. كل شي ماشي.</div>');
+
+  document.getElementById('d-debts-card').style.display = d.debts.length ? 'block' : 'none';
+  document.getElementById('d-debts-total').textContent = N(debtTotal) + ' ر.ق';
+  put('d-debts', d.debts.slice(0,5).map(x => {
+    const c = clients_data.find(k => k.name === x.name);
+    return `<div class="d-debt">
+      <button class="d-row" onclick="${c ? `openClientProfile(${c.id})` : "switchTab('invoice')"}"><span class="t">${escapeHtml(x.name)}<small>${x.late ? `${x.late} فاتورة متأخرة` : 'لسا ما استحقت'}</small></span><b>${N(x.amount)}</b></button>
+      <button class="btn btn-sm btn-secondary" aria-label="تذكير ${escapeHtml(x.name)} بالواتساب" onclick="waRemindDebt(${_jsArg(x.name)},${x.amount})">تذكير</button>
+    </div>`;
+  }).join('') + (d.debts.length > 5 ? `<button class="d-row" onclick="switchTab('invoice')"><span class="t">و${d.debts.length - 5} غيرهم</span><span class="go" aria-hidden="true">‹</span></button>` : ''));
+
+  renderDashChart(d.months);
+}
+function renderDashChart(months) {
+  const N = n => Math.round(n).toLocaleString('en');
+  const name = ym => AR_MONTHS[ym.split('-')[1]-1];
+  const sel = months.find(m => m.ym === _dashMonth) || months[months.length-1];
+  const max = Math.max(1, ...months.flatMap(m => [m.invoiced, m.spent]));
+  const h = v => v > 0 ? Math.max(2, v / max * 100) : 0;
+  document.getElementById('d-chart').innerHTML = `
+    <div class="d-read" aria-live="polite"><b>${name(sel.ym)} ${sel.ym.split('-')[0]}</b>
+      <span><i class="d-key d-k1"></i>فواتير <b>${N(sel.invoiced)}</b></span>
+      <span><i class="d-key d-k2"></i>مصاريف <b>${N(sel.spent)}</b></span></div>
+    <div class="d-bars">${months.map(m => `<button aria-pressed="${m === sel}" aria-label="${name(m.ym)}: فواتير ${N(m.invoiced)}، مصاريف ${N(m.spent)}" onclick="_dashMonth='${m.ym}';renderKPIs()">
+      <span class="p"><i class="d-k1" style="height:${h(m.invoiced)}%"></i><i class="d-k2" style="height:${h(m.spent)}%"></i></span>${name(m.ym)}</button>`).join('')}</div>`;
 }
 
 // ── Visit row HTML ──
@@ -2299,7 +2462,7 @@ function onInvClientChange() {
 // ── Overdue invoices ──
 function getOverdueInvoices(client) {
   if (!client) return [];
-  const curMonth = new Date().toISOString().substring(0,7); // YYYY-MM
+  const curMonth = todayLocal().substring(0,7); // YYYY-MM
   return invoiceRecords
     .filter(r => r.client === client && r.payStatus !== 'مدفوع' && r.month && r.month < curMonth)
     .sort((a,b) => (a.month||'').localeCompare(b.month||''));
@@ -2511,7 +2674,7 @@ function openBulkInvoiceModal() {
   // Default due date = last day of selected month
   const [dy,dm] = defaultVal.split('-');
   const lastDay = new Date(parseInt(dy), parseInt(dm), 0);
-  document.getElementById('bulk-due').value = lastDay.toISOString().split('T')[0];
+  document.getElementById('bulk-due').value = isoOf(lastDay);
 
   bulkSelected = {};
   renderBulkList();
@@ -2525,7 +2688,7 @@ function renderBulkList() {
   const [dy,dm] = month.split('-');
   if (dy && dm) {
     const lastDay = new Date(parseInt(dy), parseInt(dm), 0);
-    document.getElementById('bulk-due').value = lastDay.toISOString().split('T')[0];
+    document.getElementById('bulk-due').value = isoOf(lastDay);
   }
 
   // All clients with monthly package > 0
@@ -2870,7 +3033,7 @@ function renderInvoiceLog() {
     const monthLabel = m ? `${arMonths[parseInt(m)-1]} ${y}` : (r.month||'—');
     const remaining = getOverdueRemaining(r);
     const bg = i%2===0 ? '#fff' : 'var(--gray)';
-    const curMonth = new Date().toISOString().substring(0,7);
+    const curMonth = todayLocal().substring(0,7);
     const isOverdue = r.payStatus !== 'مدفوع' && r.month && r.month < curMonth;
     return `<div style="padding:12px 16px;border-bottom:1px solid #F0F0F0;background:${bg};${isOverdue?'border-right:4px solid var(--red)':''}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:4px">
@@ -3384,7 +3547,7 @@ function recordIssuedInvoice() {
   const netTotal = Math.max(0, baseTotal - discount);
 
   // Determine invoice month: for monthly invoices, use the explicitly selected month
-  let month = new Date().toISOString().substring(0,7);
+  let month = todayLocal().substring(0,7);
   if (invType === 'monthly') {
     month = getSelectedInvMonth();
   } else if (selData.length) {
@@ -3627,6 +3790,113 @@ function doExportHTML() {
   renderInvoiceLog();
 }
 
+// ── Fixed visit days + missed-visit reminders ──
+const VD_NAMES = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function setVisitDaysForm(days) {
+  document.querySelectorAll('#cf-visit-days input').forEach(i => { i.checked = (days||[]).map(Number).includes(Number(i.value)); });
+}
+function getVisitDaysForm() {
+  return [...document.querySelectorAll('#cf-visit-days input:checked')].map(i => Number(i.value));
+}
+function visitISO(v) {
+  if (!v || !v.date) return '';
+  if (v.date.includes('-')) return v.date.substring(0,10);
+  if (v.date.includes('/')) { const p = v.date.split('/'); return p[2] + '-' + p[1].padStart(2,'0') + '-' + p[0].padStart(2,'0'); }
+  return '';
+}
+function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function isoToDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function getMissedDismissed() { try { return JSON.parse(localStorage.getItem('drtree_missed_dismissed') || '[]'); } catch(e) { return []; } }
+function dismissMissed(key) {
+  const arr = getMissedDismissed(); if (!arr.includes(key)) arr.push(key);
+  try { localStorage.setItem('drtree_missed_dismissed', JSON.stringify(arr.slice(-500))); } catch(e) {}
+  renderScheduledVisits();
+  renderKPIs();
+}
+function logVisitForClient(name) {
+  openAdd();
+  onClientSelect(name);
+}
+function computeScheduledVisits() {
+  const today = isoToDate(TODAY);
+  const LOOKBACK = 14;
+  const dismissed = new Set(getMissedDismissed());
+  const byClient = {};
+  (visits||[]).forEach(v => { const d = visitISO(v); if (!d || !v.client) return; (byClient[v.client] = byClient[v.client] || []).push(d); });
+  const missed = [], todayList = [];
+  (clients_data||[]).filter(c => c.name && !c.prospect && Array.isArray(c.visitDays) && c.visitDays.length).forEach(c => {
+    const days = c.visitDays.map(Number);
+    const since = c.visitDaysSince || TODAY;
+    const vd = byClient[c.name] || [];
+    // list of scheduled dates from lookback up to +7 days
+    const sched = [];
+    for (let i = -LOOKBACK; i <= 7; i++) { const d = new Date(today); d.setDate(d.getDate() + i); if (days.includes(d.getDay())) sched.push(isoOf(d)); }
+    sched.forEach((d, idx) => {
+      if (d < since) return;
+      if (d === TODAY) { todayList.push({ c, done: vd.includes(TODAY) }); return; }
+      if (d > TODAY) return;
+      const next = sched[idx+1] && sched[idx+1] <= TODAY ? sched[idx+1] : null;
+      // covered if a visit happened on the day or later (before the next scheduled day; up to today)
+      const covered = vd.some(x => x >= d && (next ? x < next : x <= TODAY));
+      const key = c.name + '|' + d;
+      if (!covered && !dismissed.has(key)) {
+        const late = Math.round((today - isoToDate(d)) / 86400000);
+        missed.push({ c, date: d, late, key });
+      }
+    });
+  });
+  missed.sort((a,b) => a.date.localeCompare(b.date));
+  return { missed, todayList };
+}
+function renderScheduledVisits() {
+  const { missed, todayList } = computeScheduledVisits();
+  const esc = s => String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const mc = document.getElementById('missed-card'), ml = document.getElementById('missed-list');
+  if (mc && ml) {
+    mc.style.display = missed.length ? 'block' : 'none';
+    document.getElementById('missed-count').textContent = missed.length;
+    ml.innerHTML = missed.map((m,i) => `<div style="padding:12px 16px;border-bottom:1px solid #F0F0F0;background:${i%2?'var(--gray)':'#fff'};display:flex;align-items:center;gap:8px">
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px">${escapeHtml(m.c.name)} <span style="color:var(--muted);font-size:11px;font-weight:400">${m.c.area?'— '+escapeHtml(m.c.area):''}</span></div>
+        <div style="font-size:11px;color:var(--red);margin-top:2px">كانت ${VD_NAMES[isoToDate(m.date).getDay()]} ${fmtDate(m.date)} · متأخرة ${m.late} يوم</div>
+      </div>
+      <button class="btn btn-sm" style="background:var(--gm);color:#fff" onclick="logVisitForClient('${esc(m.c.name)}')">✚ سجّل</button>
+      ${m.c.phone ? `<button class="btn-icon" style="color:#25D366" title="واتساب" onclick="openClientWhatsApp('${esc(m.c.name)}')">💬</button>` : ''}
+      <button class="btn-icon" title="تجاهل" onclick="dismissMissed('${esc(m.key)}')">✕</button>
+    </div>`).join('');
+  }
+  const tc = document.getElementById('today-sched-card'), tl = document.getElementById('today-sched-list');
+  if (tc && tl) {
+    tc.style.display = todayList.length ? 'block' : 'none';
+    tl.innerHTML = todayList.map((t,i) => `<div style="padding:12px 16px;border-bottom:1px solid #F0F0F0;background:${t.done?'var(--gl, #E8F5E9)':(i%2?'var(--gray)':'#fff')};display:flex;align-items:center;gap:8px">
+      <div style="flex:1;font-weight:700;font-size:14px">${t.done?'✅':'⏳'} ${escapeHtml(t.c.name)} <span style="color:var(--muted);font-size:11px;font-weight:400">${t.c.area?'— '+escapeHtml(t.c.area):''}</span></div>
+      ${t.done ? '<span style="font-size:11px;color:var(--gm);font-weight:700">تمت</span>' : `<button class="btn btn-sm" style="background:var(--gm);color:#fff" onclick="logVisitForClient('${esc(t.c.name)}')">✚ سجّل</button>`}
+    </div>`).join('');
+    const nb = document.getElementById('notif-enable-btn');
+    if (nb) nb.style.display = ('Notification' in window && Notification.permission === 'default') ? 'inline-block' : 'none';
+  }
+  maybeNotifyVisits(missed, todayList);
+}
+function enableVisitNotifs() {
+  if (!('Notification' in window)) { showToast('⚠️ المتصفح ما يدعم التنبيهات'); return; }
+  Notification.requestPermission().then(p => { if (p === 'granted') { showToast('🔔 تم تفعيل التنبيهات'); try { localStorage.removeItem('drtree_visit_notif_day'); } catch(e) {} renderScheduledVisits(); } });
+}
+function maybeNotifyVisits(missed, todayList) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const pending = todayList.filter(t => !t.done).length;
+  if (!missed.length && !pending) return;
+  let last = ''; try { last = localStorage.getItem('drtree_visit_notif_day') || ''; } catch(e) {}
+  if (last === TODAY) return;
+  try { localStorage.setItem('drtree_visit_notif_day', TODAY); } catch(e) {}
+  const parts = [];
+  if (missed.length) parts.push(`⚠️ ${missed.length} زيارة فائتة: ` + [...new Set(missed.map(m => m.c.name))].slice(0,4).join('، '));
+  if (pending) parts.push(`📍 ${pending} زيارة مجدولة اليوم`);
+  const opts = { body: parts.join('\n'), icon: 'icon-192.png', tag: 'drtree-visits', data: { url: './index.html' } };
+  if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+    navigator.serviceWorker.ready.then(r => r.showNotification('Dr.Tree — الزيارات', opts)).catch(() => { try { new Notification('Dr.Tree — الزيارات', opts); } catch(e) {} });
+  } else { try { new Notification('Dr.Tree — الزيارات', opts); } catch(e) {} }
+}
+
 // ── Visit reminders (remaining visits in monthly package) ──
 function renderVisitsDue() {
   const now = new Date();
@@ -3685,7 +3955,7 @@ function populateFinMonths() {
 
 function getSelectedFinMonth() {
   const sel = document.getElementById('fin-month');
-  return (sel && sel.value) || (new Date().toISOString().substring(0,7));
+  return (sel && sel.value) || (todayLocal().substring(0,7));
 }
 
 function renderFinances() {
@@ -5751,6 +6021,7 @@ function openAddClient() {
   document.getElementById('cf-phone').value = '';
   document.getElementById('cf-monthly').value = '';
   const vpm0 = document.getElementById('cf-visits-per-month'); if (vpm0) vpm0.value = '4';
+  setVisitDaysForm([]);
   const locEl0 = document.getElementById('cf-location'); if (locEl0) locEl0.value = '';
   ['cf-house','cf-phone2','cf-phone2-label'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
   document.getElementById('cf-notes').value = '';
@@ -5770,6 +6041,7 @@ function openEditClient(id) {
   document.getElementById('cf-phone').value = c.phone || '';
   document.getElementById('cf-monthly').value = c.monthly || '';
   const vpm = document.getElementById('cf-visits-per-month'); if (vpm) vpm.value = c.visitsPerMonth || 4;
+  setVisitDaysForm(c.visitDays || []);
   const locEl = document.getElementById('cf-location'); if (locEl) locEl.value = c.location || '';
   [['cf-house','house'],['cf-phone2','phone2'],['cf-phone2-label','phone2Label']].forEach(([i,k]) => { const e = document.getElementById(i); if (e) e.value = c[k] || ''; });
   document.getElementById('cf-notes').value = c.notes || '';
@@ -5795,7 +6067,13 @@ function saveClient() {
     house: ((document.getElementById('cf-house') || {}).value || '').trim(),
     phone2: ((document.getElementById('cf-phone2') || {}).value || '').trim(),
     phone2Label: ((document.getElementById('cf-phone2-label') || {}).value || '').trim(),
+    visitDays: getVisitDaysForm(),
   };
+  {
+    const prev = window._editClientId ? clients_data.find(c => c.id === window._editClientId) : null;
+    const prevDays = (prev && prev.visitDays || []).slice().sort().join(',');
+    data.visitDaysSince = (prev && prevDays === data.visitDays.slice().sort().join(',') && prev.visitDaysSince) ? prev.visitDaysSince : TODAY;
+  }
   if (window._editClientId) {
     clients_data = clients_data.map(c => c.id === window._editClientId ? { ...c, ...data } : c);
     showToast('✅ تم تعديل العميل!');
@@ -5806,6 +6084,7 @@ function saveClient() {
   saveClients();
   document.getElementById('client-modal').classList.remove('open');
   renderClients();
+  try { renderScheduledVisits(); } catch(e) {}
   updateClientSelects();
 }
 
@@ -5906,6 +6185,7 @@ function renderClients() {
             <span style="background:var(--gp);color:var(--gm);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">🌿 ${cVisits.length} زيارة</span>
             <span style="background:#EEF2FF;color:#1A56DB;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">📄 ${cInv.length} فاتورة</span>
             ${c.monthly ? `<span style="background:var(--goldl);color:var(--gold);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">💰 ${c.monthly.toLocaleString('en')} QAR/شهر</span>` : ''}
+            ${(c.visitDays&&c.visitDays.length) ? `<span style="background:var(--gray);color:var(--gm);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">📅 ${[6,0,1,2,3,4,5].filter(d=>c.visitDays.map(Number).includes(d)).map(d=>VD_NAMES[d].replace('ال','')).join('، ')}</span>` : ''}
             ${bal > 0 ? `<span style="background:var(--redl);color:var(--red);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">متبقي ${bal.toLocaleString('en')}</span>` : ''}
           </div>
           ${lastVisit ? `<div style="font-size:11px;color:var(--muted);margin-top:5px">آخر زيارة: ${fmtDate(lastVisit.date)} · ${escapeHtml(lastVisit.type||'')}</div>` : ''}
@@ -6112,6 +6392,7 @@ function renderAll() {
   renderRecent();
   renderUpcoming();
   renderVisitsDue();
+  try { renderScheduledVisits(); } catch(e) { console.warn('scheduled visits', e); }
   updateClientSelects();
   if (document.getElementById('tab-quotation') && document.getElementById('tab-quotation').classList.contains('active')) {
     renderQuotations();
@@ -6538,7 +6819,7 @@ function _findClientPhone(name) {
   const c = clients_data.find(c => c.name === name);
   return c ? c.phone : '';
 }
-function waClean(phone) { return (phone || '').replace(/[^0-9]/g,'').replace(/^00/,'').replace(/^0/,'974'); }
+function waClean(phone) { return (phone || '').replace(/[^0-9]/g,'').replace(/^00/,'').replace(/^0/,'974').replace(/^(\d{8})$/,'974$1'); }
 function waOpen(phone, text) {
   const p = waClean(phone);
   const url = p ? 'https://wa.me/' + p + '?text=' + encodeURIComponent(text) : 'https://wa.me/?text=' + encodeURIComponent(text);
@@ -7079,7 +7360,7 @@ function generateInvoiceNumber(client, type, month) {
   const recs = (typeof invoiceRecords !== 'undefined' && Array.isArray(invoiceRecords)) ? invoiceRecords : [];
   const used = new Set([...recs.map(r => r && r.invNum), ...invHistory.map(r => r && (r.invNum || r.num))].filter(Boolean));
   if (type === 'monthly') {
-    const m = month || (new Date().toISOString().substring(0,7)); // YYYY-MM
+    const m = month || (todayLocal().substring(0,7)); // YYYY-MM
     const [y, mo] = m.split('-');
     const mmm = String(parseInt(mo||'0',10)).padStart(3,'0'); // شهر 5 => 005
     const base = `${code}-${y}-${mmm}`;
@@ -9130,6 +9411,18 @@ if ('serviceWorker' in navigator) {
         </select>
       </div>
     </div>
+    <div class="field"><label>أيام الزيارة الثابتة</label>
+      <div id="cf-visit-days" style="display:flex;flex-wrap:wrap;gap:6px">
+        <label class="vd-chip"><input type="checkbox" value="6">سبت</label>
+        <label class="vd-chip"><input type="checkbox" value="0">أحد</label>
+        <label class="vd-chip"><input type="checkbox" value="1">اثنين</label>
+        <label class="vd-chip"><input type="checkbox" value="2">ثلاثاء</label>
+        <label class="vd-chip"><input type="checkbox" value="3">أربعاء</label>
+        <label class="vd-chip"><input type="checkbox" value="4">خميس</label>
+        <label class="vd-chip"><input type="checkbox" value="5">جمعة</label>
+      </div>
+    </div>
+    <style>.vd-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1.5px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;background:#fafafa}.vd-chip:has(input:checked){background:var(--gm);color:#fff;border-color:var(--gm)}.vd-chip input{margin:0}</style>
     <div class="field"><label>الموقع (Google Maps)</label><input type="text" id="cf-location" placeholder="رابط أو إحداثيات"></div>
     <div class="field"><label>رقم البيت / الفيلا</label><input type="text" id="cf-house" placeholder="مثال: فيلا 12، شارع 340، مبنى 45"></div>
     <div class="grid2">
