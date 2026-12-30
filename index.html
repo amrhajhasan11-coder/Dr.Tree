@@ -6052,32 +6052,36 @@ function openEditClient(id) {
 }
 
 // كل السجلات مربوطة باسم العميل، فتغيير الاسم لازم ينتقل لها كلها
+// مسافة زايدة أو رمز مخفي ما يخلي الاسم عميل ثاني
+function _cKey(n) { return String(n || '').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim(); }
 function _clientRecords(name) {
-  return { visits: visits.filter(v => v.client === name), invoices: invoiceRecords.filter(r => r.client === name),
-    quotations: quotations.filter(q => q.client === name), quotes: quotes.filter(q => q.client === name) };
+  const same = r => _cKey(r.client) === _cKey(name);
+  return { visits: visits.filter(same), invoices: invoiceRecords.filter(same), quotations: quotations.filter(same), quotes: quotes.filter(same) };
 }
 function renameClientRecords(from, to) {
-  if (!from || from === to) return;
+  if (!_cKey(from)) return;
+  const same = n => n !== to && _cKey(n) === _cKey(from);
   const recs = _clientRecords(from);
+  Object.keys(recs).forEach(k => { recs[k] = recs[k].filter(r => r.client !== to); });
   Object.values(recs).flat().forEach(r => { r.client = to; });
   // رقم فاتورة مكرر بعد الدمج → رقم جديد، لأن الدفعات تنحفظ حسب الرقم
   recs.invoices.forEach(r => {
     const base = r.invNum; let n = 2;
     while (invoiceRecords.some(x => x !== r && x.invNum === r.invNum && x.client === to)) r.invNum = base + '-' + n++;
   });
-  trash.forEach(t => { if (t.data && t.data.client === from) t.data.client = to; });
+  trash.forEach(t => { if (t.data && same(t.data.client)) t.data.client = to; });
   _persistTrash();
   let invHistory = [];
   try { invHistory = JSON.parse(localStorage.getItem('dt_inv_history') || '[]'); } catch {}
-  const oldHist = invHistory.filter(r => r.client === from);
+  const oldHist = invHistory.filter(r => same(r.client));
   oldHist.forEach(r => { r.client = to; });
-  const dismissed = getMissedDismissed().map(k => k.startsWith(from + '|') ? to + k.slice(from.length) : k);
+  const dismissed = getMissedDismissed().map(k => { const i = k.lastIndexOf('|'); return same(k.slice(0, i)) ? to + k.slice(i) : k; });
   try { localStorage.setItem('drtree_missed_dismissed', JSON.stringify(dismissed)); } catch {}
   // شغل العمال وبرامجهم
   const paths = {};
-  workLogs.filter(l => l.client === from).forEach(l => { paths[`workLogs/${l._uid}/${l._key}/client`] = to; });
+  workLogs.filter(l => same(l.client)).forEach(l => { paths[`workLogs/${l._uid}/${l._key}/client`] = to; });
   Object.entries(schedulesAll || {}).forEach(([uid, days]) => Object.entries(days || {}).forEach(([date, s]) =>
-    Object.entries((s && s.items) || {}).forEach(([i, it]) => { if (it && it.client === from) paths[`schedules/${uid}/${date}/items/${i}/client`] = to; })));
+    Object.entries((s && s.items) || {}).forEach(([i, it]) => { if (it && same(it.client)) paths[`schedules/${uid}/${date}/items/${i}/client`] = to; })));
 
   if (recs.visits.length) saveData();
   if (recs.invoices.length) saveInvoiceRecords();
@@ -6096,16 +6100,17 @@ function fillClientMergeOptions(client) {
   document.getElementById('cf-merge').innerHTML = '<option value="">بدون دمج</option>' + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
 }
 function saveClient() {
-  const name = document.getElementById('cf-name').value.trim();
+  const name = _cKey(document.getElementById('cf-name').value);
   if (!name) { document.getElementById('cf-name').classList.add('error'); return; }
   const editing = window._editClientId ? clients_data.find(c => c.id === window._editClientId) : null;
+  if (window._editClientId && !editing) { showToast('⚠️ بيانات العميل تحدثت، افتح التعديل من جديد'); return; }
   const oldName = editing ? editing.name : '';
   const mergeName = editing ? document.getElementById('cf-merge').value : '';
-  let twins = clients_data.filter(c => c !== editing && (c.name === name || (mergeName && c.name === mergeName)));
+  let twins = clients_data.filter(c => c !== editing && _cKey(c.name) && [name, oldName, mergeName].some(n => _cKey(n) === _cKey(c.name)));
   if (!editing && twins.length) { showToast('⚠️ فيه عميل بنفس الاسم'); return; }
   if (twins.length || mergeName) {
-    const other = mergeName || name, r = _clientRecords(other);
-    const what = other === oldName ? `فيه عميل ثاني مسجل بنفس الاسم «${other}».` : `«${other}» عنده ${r.visits.length} زيارة و${r.invoices.length} فاتورة و${r.quotations.length + r.quotes.length} كوتيشن.`;
+    const other = mergeName || twins[0].name, r = _clientRecords(other);
+    const what = _cKey(other) === _cKey(oldName) ? `فيه عميل ثاني مسجل بنفس الاسم «${other}».` : `«${other}» عنده ${r.visits.length} زيارة و${r.invoices.length} فاتورة و${r.quotations.length + r.quotes.length} كوتيشن.`;
     if (!confirm(`${what}\n\nتدمجه مع هالعميل باسم «${name}»؟ الدمج ما يرجع.`)) {
       if (mergeName || name !== oldName) return;
       twins = []; // نفس الاسم من قبل: نحفظ التعديل بدون دمج
@@ -6143,8 +6148,7 @@ function saveClient() {
       Object.keys(t).forEach(k => { if (!data[k] && t[k] && k !== 'prospect') data[k] = t[k]; });
     });
     clients_data = clients_data.filter(c => !twins.includes(c)).map(c => c.id === window._editClientId ? { ...c, ...data } : c);
-    renameClientRecords(oldName, name);
-    renameClientRecords(mergeName, name);
+    if (name !== oldName || twins.length) [oldName, mergeName, ...twins.map(t => t.name)].forEach(n => renameClientRecords(n, name));
     showToast('✅ تم تعديل العميل!');
   } else {
     clients_data.unshift(data);
