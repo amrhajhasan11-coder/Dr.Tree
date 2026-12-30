@@ -1171,9 +1171,20 @@ textarea { min-height:72px; resize:vertical; }
   <!-- SCHEDULE TAB (برنامج العمل) -->
   <div id="tab-schedule" class="tab">
     <div class="card">
-      <div class="card-header" style="background:var(--gm)"><h2>📅 إرسال برنامج عمل</h2></div>
+      <div class="card-header" style="background:var(--gm)"><h2>📅 برنامج العمل</h2></div>
       <div style="padding:16px">
-        <div class="field"><label>اليوم</label><input type="date" id="sch-date" onchange="renderScheduleList()"></div>
+        <div class="field"><label for="sch-date">اليوم</label><input type="date" id="sch-date" onchange="refreshScheduleDay()"></div>
+        <div id="sch-plan"></div>
+        <button class="btn btn-primary btn-full" id="sch-plan-send" style="margin-top:14px" onclick="schSendPlan()">📤 إرسال للعمال</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header" style="background:var(--gd)"><h2 id="sch-list-title">📋 البرنامج المرسل</h2></div>
+      <div id="sch-list"></div>
+    </div>
+    <details class="card">
+      <summary style="padding:16px;font-weight:800;cursor:pointer">✍️ إضافة شغل يدوي لنفس اليوم</summary>
+      <div style="padding:0 16px 16px">
         <div class="field"><label>العمال</label><div id="sch-workers" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
         <div class="field">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -1185,11 +1196,7 @@ textarea { min-height:72px; resize:vertical; }
         <div class="field"><label>ملاحظة عامة (تنترجم للنيبالي)</label><textarea id="sch-note" placeholder="مثال: خذوا معكم ماكينة القص الكبيرة" style="min-height:60px"></textarea></div>
         <button class="btn btn-primary btn-full" id="sch-send" onclick="schSend()">📤 إرسال للعمال</button>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-header" style="background:var(--gd)"><h2 id="sch-list-title">📋 البرنامج المرسل</h2></div>
-      <div id="sch-list"></div>
-    </div>
+    </details>
   </div>
 
   <!-- WORKER LOGS TAB (طلبات العمال) -->
@@ -1559,7 +1566,7 @@ function initFirebase() {
       try { localStorage.setItem('dt_clients', JSON.stringify(clients_data)); } catch {}
       showSync();
       if (document.getElementById('tab-clients').classList.contains('active')) renderClients();
-      try { renderScheduledVisits(); renderVisitsDue(); renderKPIs(); } catch(e) {}
+      try { renderScheduledVisits(); renderVisitsDue(); renderKPIs(); refreshScheduleDay(); } catch(e) {}
     }
   });
   onValue(ref(db, 'workers'), (snapshot) => {
@@ -1636,14 +1643,17 @@ function initFirebase() {
     updateWorkLogsBadge();
     renderKPIs();
     if (document.getElementById('tab-worklogs')?.classList.contains('active')) renderWorkLogs();
+    refreshScheduleDay();
   }, () => {});
   onValue(ref(db, 'schedules'), (snapshot) => {
     schedulesAll = snapshot.val() || {};
-    if (document.getElementById('tab-schedule')?.classList.contains('active')) renderScheduleList();
+    renderKPIs();
+    refreshScheduleDay();
   }, () => {});
   onValue(ref(db, 'workerUsers'), (snapshot) => {
     workerUsers = snapshot.val() || {};
     if (document.getElementById('tab-workers')?.classList.contains('active')) renderWorkers();
+    refreshScheduleDay();
   }, () => {});
 }
 
@@ -1964,6 +1974,8 @@ function computeDashboard() {
     overdueAmount: overdue.reduce((s,r) => s + getRemaining(r, 'total'), 0),
     pendingLogs: workLogs.filter(l => l.status === 'pending').length,
     missed: computeScheduledVisits().missed.length,
+    contracts: clients_data.filter(c => c.contractEnd && contractDaysLeft(c) <= CONTRACT_WARN_DAYS).sort((a,b) => a.contractEnd.localeCompare(b.contractEnd)),
+    unsentTomorrow: planForDate(tomorrowISO()).filter(x => !x.sent).length,
     sentQuotes: quotations.filter(q => q.status === 'مرسل').length,
     unbilledMonth: eom || '',
     unbilled: eom ? clients_data.filter(c => c.name && c.monthly > 0 && !invoiceRecords.some(r => r.client === c.name && r.month === eom)).length : 0,
@@ -2001,6 +2013,9 @@ function renderKPIs() {
   put('d-attention', [
     row(d.overdue, 'فواتير متأخرة', `${N(d.overdueAmount)} ر.ق ما اندفعت`, "switchTab('invoice')", true),
     row(d.missed, 'زيارات فائتة', '', "document.getElementById('missed-card').scrollIntoView({behavior:'smooth'})", true),
+    row(d.unsentTomorrow, 'زيارات بكرا ما وصلت للعمال', '', "document.getElementById('sch-date').value=tomorrowISO();switchTab('schedule')"),
+    d.contracts.slice(0,3).map(c => `<button class="d-row" onclick="openClientProfile(${c.id})"><span class="n bad" aria-hidden="true">📃</span><span class="t">${escapeHtml(c.name)}<small>${contractText(c)}</small></span><span class="go" aria-hidden="true">‹</span></button>`).join(''),
+    row(Math.max(0, d.contracts.length - 3), 'عقود ثانية خلصت أو قربت تخلص', '', "switchTab('clients')", true),
     row(d.pendingLogs, 'شغل عمال ينتظر موافقتك', '', "switchTab('worklogs')"),
     row(d.unbilled, 'عملاء ما صدرت فواتيرهم', d.unbilledMonth ? `باقات ${AR_MONTHS[d.unbilledMonth.split('-')[1]-1]}` : '', "switchTab('invoice');openBulkInvoiceModal()"),
     row(d.sentQuotes, 'كوتيشنات مرسلة بدون رد', '', "switchTab('quotation')"),
@@ -3794,6 +3809,11 @@ function doExportHTML() {
 const VD_NAMES = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function setVisitDaysForm(days) {
   document.querySelectorAll('#cf-visit-days input').forEach(i => { i.checked = (days||[]).map(Number).includes(Number(i.value)); });
+}
+function setClientWorkForm(c) {
+  document.getElementById('cf-workers').innerHTML = workers.map(w => `<label class="vd-chip"><input type="checkbox" value="${w.id}"${(c.workerIds||[]).includes(w.id)?' checked':''}>${escapeHtml(w.name)}</label>`).join('') || '<span style="font-size:12px;color:var(--muted)">أضف العمال أول من تبويب العمال</span>';
+  document.getElementById('cf-contract-start').value = c.contractStart || '';
+  document.getElementById('cf-contract-end').value = c.contractEnd || '';
 }
 function getVisitDaysForm() {
   return [...document.querySelectorAll('#cf-visit-days input:checked')].map(i => Number(i.value));
@@ -6022,6 +6042,7 @@ function openAddClient() {
   document.getElementById('cf-monthly').value = '';
   const vpm0 = document.getElementById('cf-visits-per-month'); if (vpm0) vpm0.value = '4';
   setVisitDaysForm([]);
+  setClientWorkForm({});
   fillClientMergeOptions(null);
   const locEl0 = document.getElementById('cf-location'); if (locEl0) locEl0.value = '';
   ['cf-house','cf-phone2','cf-phone2-label'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
@@ -6043,6 +6064,7 @@ function openEditClient(id) {
   document.getElementById('cf-monthly').value = c.monthly || '';
   const vpm = document.getElementById('cf-visits-per-month'); if (vpm) vpm.value = c.visitsPerMonth || 4;
   setVisitDaysForm(c.visitDays || []);
+  setClientWorkForm(c);
   fillClientMergeOptions(c);
   const locEl = document.getElementById('cf-location'); if (locEl) locEl.value = c.location || '';
   [['cf-house','house'],['cf-phone2','phone2'],['cf-phone2-label','phone2Label']].forEach(([i,k]) => { const e = document.getElementById(i); if (e) e.value = c[k] || ''; });
@@ -6132,7 +6154,11 @@ function saveClient() {
     phone2: ((document.getElementById('cf-phone2') || {}).value || '').trim(),
     phone2Label: ((document.getElementById('cf-phone2-label') || {}).value || '').trim(),
     visitDays: getVisitDaysForm(),
+    workerIds: [...document.querySelectorAll('#cf-workers input:checked')].map(i => Number(i.value)),
+    contractStart: document.getElementById('cf-contract-start').value,
+    contractEnd: document.getElementById('cf-contract-end').value,
   };
+  if (data.contractStart && data.contractEnd && data.contractEnd < data.contractStart) { showToast('⚠️ نهاية العقد قبل بدايته'); return; }
   {
     const prev = window._editClientId ? clients_data.find(c => c.id === window._editClientId) : null;
     const prevDays = (prev && prev.visitDays || []).slice().sort().join(',');
@@ -6143,6 +6169,7 @@ function saveClient() {
     twins.forEach(t => {
       if (!data.monthly && t.monthly) data.visitsPerMonth = t.visitsPerMonth || 4;
       if (!data.visitDays.length && (t.visitDays || []).length) { data.visitDays = t.visitDays; data.visitDaysSince = t.visitDaysSince || TODAY; }
+      if (!data.workerIds.length) data.workerIds = t.workerIds || [];
       if (t.notes && data.notes && t.notes !== data.notes) data.notes += '\n' + t.notes;
       if (t.phone && data.phone && t.phone !== data.phone && !data.phone2) data.phone2 = t.phone;
       Object.keys(t).forEach(k => { if (!data[k] && t[k] && k !== 'prospect') data[k] = t[k]; });
@@ -6258,6 +6285,7 @@ function renderClients() {
             <span style="background:#EEF2FF;color:#1A56DB;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">📄 ${cInv.length} فاتورة</span>
             ${c.monthly ? `<span style="background:var(--goldl);color:var(--gold);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">💰 ${c.monthly.toLocaleString('en')} QAR/شهر</span>` : ''}
             ${(c.visitDays&&c.visitDays.length) ? `<span style="background:var(--gray);color:var(--gm);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">📅 ${[6,0,1,2,3,4,5].filter(d=>c.visitDays.map(Number).includes(d)).map(d=>VD_NAMES[d].replace('ال','')).join('، ')}</span>` : ''}
+            ${c.contractEnd && contractDaysLeft(c) <= CONTRACT_WARN_DAYS ? `<span style="background:var(--redl);color:var(--red);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">${contractText(c)}</span>` : ''}
             ${bal > 0 ? `<span style="background:var(--redl);color:var(--red);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700">متبقي ${bal.toLocaleString('en')}</span>` : ''}
           </div>
           ${lastVisit ? `<div style="font-size:11px;color:var(--muted);margin-top:5px">آخر زيارة: ${fmtDate(lastVisit.date)} · ${escapeHtml(lastVisit.type||'')}</div>` : ''}
@@ -6306,6 +6334,12 @@ function _refreshClientProfile() {
   if (!clients_data.find(x => x.id === _cpId)) { closeClientProfile(); return; }
   renderClientProfile();
 }
+const CONTRACT_WARN_DAYS = 30;
+function contractDaysLeft(c) { return c.contractEnd ? Math.round((isoToDate(c.contractEnd) - isoToDate(TODAY)) / 86400000) : null; }
+function contractText(c) {
+  const n = contractDaysLeft(c);
+  return n < 0 ? `العقد خلص ${fmtDate(c.contractEnd)}` : n === 0 ? 'العقد بيخلص اليوم' : `العقد بيخلص ${fmtDate(c.contractEnd)}`;
+}
 function renderClientProfile() {
   const c = clients_data.find(x => x.id === _cpId);
   if (!c) return;
@@ -6340,6 +6374,8 @@ function renderClientProfile() {
   h += row('الجوال', c.phone ? tel(c.phone) : '—');
   if (c.phone2) h += row('رقم ثاني' + (c.phone2Label ? ' ('+escapeHtml(c.phone2Label)+')' : ''), tel(c.phone2));
   h += row('الباقة الشهرية', c.monthly ? `<bdi>${N(c.monthly)} QAR</bdi> · <bdi>${c.visitsPerMonth||4} زيارات بالشهر</bdi>` : '—');
+  if (c.contractEnd || c.contractStart) h += row('العقد', `${c.contractStart ? `من ${fmtDate(c.contractStart)} ` : ''}${c.contractEnd ? `إلى ${fmtDate(c.contractEnd)}` : ''}`);
+  if ((c.workerIds||[]).length) h += row('العمال المسؤولين', clientWorkers(c).map(w => escapeHtml(w.name)).join('، ') || '—');
   if (firstVisit) h += row('عميل منذ', fmtDate(firstVisit.date));
   if (cVisits[0]) h += row('آخر زيارة', fmtDate(cVisits[0].date));
   if (c.notes) h += `<div style="font-size:12px;color:var(--blue);padding-top:7px">📝 ${escapeHtml(c.notes)}</div>`;
@@ -9134,7 +9170,7 @@ function renderScheduleTab() {
   }
   if (!schRows.length) schRows = [{ client: '', note: '' }];
   renderSchRows();
-  renderScheduleList();
+  refreshScheduleDay();
 }
 function renderSchRows() {
   const el = document.getElementById('sch-rows');
@@ -9148,6 +9184,74 @@ function renderSchRows() {
     <input type="text" placeholder="ملاحظة" value="${escapeHtml(r.note||'')}" oninput="schRows[${i}].note=this.value" style="flex:1;min-width:0;padding:9px;border:1.5px solid var(--border);border-radius:8px;font-size:14px">
     <button type="button" class="btn-icon" style="color:#ccc" onclick="schRows.splice(${i},1);renderSchRows()">✕</button>
   </div>`).join('');
+}
+// ── البرنامج التلقائي من أيام الزيارة الثابتة ──
+const _schSkip = new Set(); // "اليوم|العميل" اللي انشال من برنامج هاليوم بس
+function tomorrowISO() { const d = isoToDate(TODAY); d.setDate(d.getDate() + 1); return isoOf(d); }
+function clientWorkers(c) { return workers.filter(w => (c.workerIds || []).includes(w.id)); }
+function planForDate(date) {
+  const day = isoToDate(date).getDay();
+  const sent = new Set(Object.values(schedulesAll).flatMap(days => ((days[date] || {}).items || []).map(it => it && it.client)));
+  return clients_data.filter(c => c.name && !c.prospect && (c.visitDays || []).map(Number).includes(day))
+    .map(c => ({ c, workers: clientWorkers(c), sent: sent.has(c.name) }))
+    .sort((a,b) => (a.c.area||'').localeCompare(b.c.area||'','ar') || a.c.name.localeCompare(b.c.name,'ar'));
+}
+function refreshScheduleDay() {
+  if (!document.getElementById('tab-schedule').classList.contains('active')) return;
+  renderSchPlan();
+  renderScheduleList();
+}
+function renderSchPlan() {
+  const date = document.getElementById('sch-date').value || TODAY;
+  const plan = planForDate(date), past = date < TODAY;
+  document.getElementById('sch-plan').innerHTML = plan.map(({ c, workers: ws, sent }) => {
+    const noAcc = ws.filter(w => !workerAccountUid(w)), canSend = noAcc.length < ws.length;
+    const who = !ws.length ? (sent ? '' : `<select aria-label="عامل ${escapeHtml(c.name)}" onchange="schAssign(${c.id},this.value)" style="width:auto;padding:6px;font-size:13px"><option value="">اختر العامل...</option>${workers.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('')}</select>`)
+      : '👷 ' + ws.map(w => escapeHtml(w.name)).join('، ') + (noAcc.length && !sent ? `<div style="color:var(--red)">ما عنده حساب دخول: ${noAcc.map(w => escapeHtml(w.name)).join('، ')}</div>` : '');
+    return `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F0F0F0">
+      <input type="checkbox" aria-label="${escapeHtml(c.name)}" ${sent || (canSend && !_schSkip.has(date+'|'+c.id)) ? 'checked' : ''} ${sent || past || !canSend ? 'disabled' : ''} onchange="_schSkip[this.checked?'delete':'add']('${date}|${c.id}');renderSchPlan()" style="width:20px;height:20px;min-height:0;padding:0;margin:0;flex-shrink:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--gm)">
+      <div style="flex:1;min-width:0"><b style="font-size:14px">${escapeHtml(c.name)}</b>${c.area ? ` <span style="font-size:12px;color:var(--muted)">— ${escapeHtml(c.area)}</span>` : ''}
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${who}</div></div>
+      ${sent ? '<span style="font-size:12px;color:var(--gm);font-weight:700">انرسل</span>' : ''}
+    </div>`;
+  }).join('') || '<div class="empty"><p>ما في عملاء زيارتهم الثابتة بهاليوم.<br>حدد أيام الزيارة من تعديل العميل.</p></div>';
+  const n = past ? 0 : schReady(date).length;
+  const btn = document.getElementById('sch-plan-send');
+  btn.style.display = plan.length ? '' : 'none';
+  btn.disabled = !n;
+  btn.textContent = n ? `📤 إرسال ${n} زيارة للعمال` : 'ما في زيارات جاهزة للإرسال';
+}
+function schReady(date) { return planForDate(date).filter(x => !x.sent && !_schSkip.has(date+'|'+x.c.id) && x.workers.some(workerAccountUid)); }
+function schAssign(id, workerId) {
+  const c = clients_data.find(x => x.id === id);
+  if (!c || !workerId) return;
+  c.workerIds = [Number(workerId)];
+  saveClients(); renderSchPlan(); renderKPIs();
+}
+// يضيف على البرنامج المرسل من قبل لنفس اليوم وما يمسحه. كل العمال بعملية حفظ وحدة
+async function schWrite(date, byUid, note, noteNe) {
+  const paths = {};
+  Object.entries(byUid).forEach(([uid, items]) => {
+    const old = (schedulesAll[uid] || {})[date] || {};
+    const names = items.map(i => i.client);
+    paths[uid + '/' + date] = { date, items: [...(old.items || []).filter(i => i && !names.includes(i.client)), ...items], note: note || old.note || '', noteNe: note ? noteNe : (old.noteNe || ''), sentAt: Date.now(), workerName: (workerUsers[uid] || {}).name || '' };
+  });
+  const { db, ref, update } = window._fb;
+  await update(ref(db, 'schedules'), paths);
+  for (const [k, rec] of Object.entries(paths)) await sendWorkerNotif(k.split('/')[0], { type: 'schedule', date, count: rec.items.length });
+}
+async function schSendPlan() {
+  const date = document.getElementById('sch-date').value;
+  if (!date || date < TODAY) return;
+  if (!window._fbReady) { showToast('⚠️ لازم اتصال بالإنترنت'); return; }
+  const byUid = {};
+  schReady(date).forEach(({ c, workers: ws }) => ws.map(workerAccountUid).filter(Boolean).forEach(uid => (byUid[uid] = byUid[uid] || []).push({ client: c.name, note: '' })));
+  const btn = document.getElementById('sch-plan-send'); btn.disabled = true;
+  try {
+    await schWrite(date, byUid, '', '');
+    showToast('✅ انرسل البرنامج لـ ' + Object.keys(byUid).length + ' عامل');
+  } catch (e) { showToast('⚠️ فشل الإرسال: ' + (e.code || e.message)); }
+  renderSchPlan();
 }
 function schAddRow() { schRows.push({ client: '', note: '' }); renderSchRows(); }
 
@@ -9165,12 +9269,7 @@ async function schSend() {
     // ترجمة الملاحظات للنيبالي
     const noteNe = note ? await dtTranslate(note, 'ne') : '';
     for (const it of items) { if (it.note) it.noteNe = (await dtTranslate(it.note, 'ne')) || ''; }
-    const { db, ref, set } = window._fb;
-    for (const uid of uids) {
-      const rec = { date, items, note, noteNe: noteNe || '', sentAt: Date.now(), workerName: (workerUsers[uid] || {}).name || '' };
-      await set(ref(db, 'schedules/' + uid + '/' + date), rec);
-      await sendWorkerNotif(uid, { type: 'schedule', date, count: items.length });
-    }
+    await schWrite(date, Object.fromEntries(uids.map(u => [u, items])), note, noteNe || '');
     showToast('✅ انرسل البرنامج لـ ' + uids.length + ' عامل');
     schRows = [{ client: '', note: '' }]; document.getElementById('sch-note').value = '';
     document.querySelectorAll('.sch-w').forEach(c => c.checked = false);
@@ -9187,12 +9286,14 @@ function renderScheduleList() {
   const t = document.getElementById('sch-list-title'); if (t) t.textContent = '📋 البرنامج المرسل — ' + fmtDate(date);
   const rows = Object.keys(schedulesAll || {}).map(uid => ({ uid, s: (schedulesAll[uid] || {})[date] })).filter(x => x.s);
   if (!rows.length) { el.innerHTML = '<div class="empty"><div class="icon">📭</div><p>ما في برنامج مرسل لهذا اليوم</p></div>'; return; }
+  const did = new Set(visits.filter(v => visitISO(v) === date).map(v => v.client));
+  const done = (uid, it) => did.has(it.client) || workLogs.some(l => l._uid === uid && l.date === date && l.client === it.client && l.status !== 'rejected');
   el.innerHTML = rows.map(({ uid, s }) => `<div style="padding:12px 16px;border-bottom:1px solid #F0F0F0">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b>👷 ${escapeHtml(s.workerName || (workerUsers[uid] || {}).name || '')}</b>
+      <b>👷 ${escapeHtml(s.workerName || (workerUsers[uid] || {}).name || '')} <span style="font-size:12px;color:var(--muted);font-weight:400">خلص ${(s.items || []).filter(it => done(uid, it)).length} من ${(s.items || []).length}</span></b>
       <button class="btn-icon" style="color:#ccc" title="حذف" onclick="schDelete('${uid}','${date}')">🗑</button>
     </div>
-    <ol style="margin:6px 0 0;padding-right:20px;font-size:13px">${(s.items || []).map(it => `<li>${escapeHtml(it.client)}${it.note ? ` <span style="color:var(--muted)">— ${escapeHtml(it.note)}</span>` : ''}</li>`).join('')}</ol>
+    <ol style="margin:6px 0 0;padding-right:20px;font-size:13px">${(s.items || []).map(it => `<li>${done(uid, it) ? '✅ ' : ''}${escapeHtml(it.client)}${it.note ? ` <span style="color:var(--muted)">— ${escapeHtml(it.note)}</span>` : ''}</li>`).join('')}</ol>
     ${s.note ? `<div style="font-size:12px;color:var(--blue);margin-top:4px">📝 ${escapeHtml(s.note)}</div>` : ''}
   </div>`).join('');
 }
@@ -9496,6 +9597,11 @@ if ('serviceWorker' in navigator) {
         <label class="vd-chip"><input type="checkbox" value="4">خميس</label>
         <label class="vd-chip"><input type="checkbox" value="5">جمعة</label>
       </div>
+    </div>
+    <div class="field"><label>العمال المسؤولين (برنامجهم يتعبى من أيام الزيارة)</label><div id="cf-workers" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+    <div class="grid2">
+      <div class="field"><label for="cf-contract-start">بداية العقد</label><input type="date" id="cf-contract-start"></div>
+      <div class="field"><label for="cf-contract-end">نهاية العقد</label><input type="date" id="cf-contract-end"></div>
     </div>
     <style>.vd-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1.5px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;background:#fafafa}.vd-chip:has(input:checked){background:var(--gm);color:#fff;border-color:var(--gm)}.vd-chip input{margin:0}</style>
     <div class="field"><label>الموقع (Google Maps)</label><input type="text" id="cf-location" placeholder="رابط أو إحداثيات"></div>
