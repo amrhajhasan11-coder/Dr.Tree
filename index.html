@@ -6022,6 +6022,7 @@ function openAddClient() {
   document.getElementById('cf-monthly').value = '';
   const vpm0 = document.getElementById('cf-visits-per-month'); if (vpm0) vpm0.value = '4';
   setVisitDaysForm([]);
+  fillClientMergeOptions(null);
   const locEl0 = document.getElementById('cf-location'); if (locEl0) locEl0.value = '';
   ['cf-house','cf-phone2','cf-phone2-label'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
   document.getElementById('cf-notes').value = '';
@@ -6042,6 +6043,7 @@ function openEditClient(id) {
   document.getElementById('cf-monthly').value = c.monthly || '';
   const vpm = document.getElementById('cf-visits-per-month'); if (vpm) vpm.value = c.visitsPerMonth || 4;
   setVisitDaysForm(c.visitDays || []);
+  fillClientMergeOptions(c);
   const locEl = document.getElementById('cf-location'); if (locEl) locEl.value = c.location || '';
   [['cf-house','house'],['cf-phone2','phone2'],['cf-phone2-label','phone2Label']].forEach(([i,k]) => { const e = document.getElementById(i); if (e) e.value = c[k] || ''; });
   document.getElementById('cf-notes').value = c.notes || '';
@@ -6049,9 +6051,66 @@ function openEditClient(id) {
   document.getElementById('client-modal').classList.add('open');
 }
 
+// كل السجلات مربوطة باسم العميل، فتغيير الاسم لازم ينتقل لها كلها
+function _clientRecords(name) {
+  return { visits: visits.filter(v => v.client === name), invoices: invoiceRecords.filter(r => r.client === name),
+    quotations: quotations.filter(q => q.client === name), quotes: quotes.filter(q => q.client === name) };
+}
+function renameClientRecords(from, to) {
+  if (!from || from === to) return;
+  const recs = _clientRecords(from);
+  Object.values(recs).flat().forEach(r => { r.client = to; });
+  // رقم فاتورة مكرر بعد الدمج → رقم جديد، لأن الدفعات تنحفظ حسب الرقم
+  recs.invoices.forEach(r => {
+    const base = r.invNum; let n = 2;
+    while (invoiceRecords.some(x => x !== r && x.invNum === r.invNum && x.client === to)) r.invNum = base + '-' + n++;
+  });
+  trash.forEach(t => { if (t.data && t.data.client === from) t.data.client = to; });
+  _persistTrash();
+  let invHistory = [];
+  try { invHistory = JSON.parse(localStorage.getItem('dt_inv_history') || '[]'); } catch {}
+  const oldHist = invHistory.filter(r => r.client === from);
+  oldHist.forEach(r => { r.client = to; });
+  const dismissed = getMissedDismissed().map(k => k.startsWith(from + '|') ? to + k.slice(from.length) : k);
+  try { localStorage.setItem('drtree_missed_dismissed', JSON.stringify(dismissed)); } catch {}
+  // شغل العمال وبرامجهم
+  const paths = {};
+  workLogs.filter(l => l.client === from).forEach(l => { paths[`workLogs/${l._uid}/${l._key}/client`] = to; });
+  Object.entries(schedulesAll || {}).forEach(([uid, days]) => Object.entries(days || {}).forEach(([date, s]) =>
+    Object.entries((s && s.items) || {}).forEach(([i, it]) => { if (it && it.client === from) paths[`schedules/${uid}/${date}/items/${i}/client`] = to; })));
+
+  if (recs.visits.length) saveData();
+  if (recs.invoices.length) saveInvoiceRecords();
+  if (recs.quotations.length) saveQuotations();
+  if (recs.quotes.length) saveQuotes();
+  if (oldHist.length) fbSave('inv_history', invHistory, {idField:'id'});
+  if (window._fbReady && Object.keys(paths).length) {
+    const { db, ref, update } = window._fb;
+    update(ref(db), paths).catch(e => { console.warn('rename worker logs', e); showToast('⚠️ ما تحدث الاسم في شغل العمال: ' + (e.code || e.message)); });
+  }
+}
+function fillClientMergeOptions(client) {
+  document.getElementById('cf-merge-field').style.display = client ? 'block' : 'none';
+  const names = client ? [...new Set([...clients_data.map(c => c.name), ...visits.map(v => v.client), ...invoiceRecords.map(r => r.client), ..._allQuotes().map(q => q && q.client)])]
+    .filter(n => n && n !== client.name).sort((a,b) => a.localeCompare(b,'ar')) : [];
+  document.getElementById('cf-merge').innerHTML = '<option value="">بدون دمج</option>' + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+}
 function saveClient() {
   const name = document.getElementById('cf-name').value.trim();
   if (!name) { document.getElementById('cf-name').classList.add('error'); return; }
+  const editing = window._editClientId ? clients_data.find(c => c.id === window._editClientId) : null;
+  const oldName = editing ? editing.name : '';
+  const mergeName = editing ? document.getElementById('cf-merge').value : '';
+  let twins = clients_data.filter(c => c !== editing && (c.name === name || (mergeName && c.name === mergeName)));
+  if (!editing && twins.length) { showToast('⚠️ فيه عميل بنفس الاسم'); return; }
+  if (twins.length || mergeName) {
+    const other = mergeName || name, r = _clientRecords(other);
+    const what = other === oldName ? `فيه عميل ثاني مسجل بنفس الاسم «${other}».` : `«${other}» عنده ${r.visits.length} زيارة و${r.invoices.length} فاتورة و${r.quotations.length + r.quotes.length} كوتيشن.`;
+    if (!confirm(`${what}\n\nتدمجه مع هالعميل باسم «${name}»؟ الدمج ما يرجع.`)) {
+      if (mergeName || name !== oldName) return;
+      twins = []; // نفس الاسم من قبل: نحفظ التعديل بدون دمج
+    }
+  }
   const locEl = document.getElementById('cf-location');
   const vpmEl = document.getElementById('cf-visits-per-month');
   const data = {
@@ -6075,7 +6134,17 @@ function saveClient() {
     data.visitDaysSince = (prev && prevDays === data.visitDays.slice().sort().join(',') && prev.visitDaysSince) ? prev.visitDaysSince : TODAY;
   }
   if (window._editClientId) {
-    clients_data = clients_data.map(c => c.id === window._editClientId ? { ...c, ...data } : c);
+    // الدمج: الخانات الفاضية تتعبى من العميل الثاني
+    twins.forEach(t => {
+      if (!data.monthly && t.monthly) data.visitsPerMonth = t.visitsPerMonth || 4;
+      if (!data.visitDays.length && (t.visitDays || []).length) { data.visitDays = t.visitDays; data.visitDaysSince = t.visitDaysSince || TODAY; }
+      if (t.notes && data.notes && t.notes !== data.notes) data.notes += '\n' + t.notes;
+      if (t.phone && data.phone && t.phone !== data.phone && !data.phone2) data.phone2 = t.phone;
+      Object.keys(t).forEach(k => { if (!data[k] && t[k] && k !== 'prospect') data[k] = t[k]; });
+    });
+    clients_data = clients_data.filter(c => !twins.includes(c)).map(c => c.id === window._editClientId ? { ...c, ...data } : c);
+    renameClientRecords(oldName, name);
+    renameClientRecords(mergeName, name);
     showToast('✅ تم تعديل العميل!');
   } else {
     clients_data.unshift(data);
@@ -6084,8 +6153,7 @@ function saveClient() {
   saveClients();
   document.getElementById('client-modal').classList.remove('open');
   renderClients();
-  try { renderScheduledVisits(); } catch(e) {}
-  updateClientSelects();
+  renderAll();
 }
 
 function delClient(id) {
@@ -9393,6 +9461,9 @@ if ('serviceWorker' in navigator) {
     <div class="modal-handle"></div>
     <div class="modal-title" id="client-modal-title">👤 إضافة عميل جديد</div>
     <div class="field"><label>اسم العميل *</label><input type="text" id="cf-name" placeholder="محمد العلي"></div>
+    <div class="field" id="cf-merge-field" style="display:none"><label for="cf-merge">دمج عميل مكرر أو اسم قديم مع هالعميل</label>
+      <select id="cf-merge"></select>
+    </div>
     <div class="field"><label>الاسم بالإنجليزي (يشوفه العمال)</label><input type="text" id="cf-name-en" placeholder="اتركه فاضي ويترجم تلقائياً" style="direction:ltr;text-align:left"></div>
     <div class="grid2">
       <div class="field"><label>المنطقة</label><input type="text" id="cf-area" placeholder="الدحيل"></div>

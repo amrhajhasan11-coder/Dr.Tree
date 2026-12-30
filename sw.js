@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dr-tree-v10';
+const CACHE_NAME = 'dr-tree-v11';
 const APP_SHELL = [
   './',
   './index.html',
